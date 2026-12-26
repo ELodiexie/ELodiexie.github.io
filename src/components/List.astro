@@ -1,0 +1,18 @@
+---
+import { dateLabel } from '../lib/site';
+import type { Entry } from '../lib/archive';
+import Arrow from './Arrow.astro';
+interface Props { entries: Entry[] }
+const { entries } = Astro.props;
+---
+{entries.map(({ id, data }) => (
+  <a class="entry" href={'/' + id + '/'}>
+    {data.cover && <img width="160" height="110" loading="lazy" src={data.cover.src} alt={data.cover.alt} />}
+    <div>
+      <time datetime={data.date.toISOString()}>{dateLabel(data.date)}</time>
+      <h3>{data.title}</h3>
+      <p>{data.summary}</p>
+    </div>
+    <Arrow/>
+  </a>
+))}

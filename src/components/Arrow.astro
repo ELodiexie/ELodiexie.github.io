@@ -1,0 +1,6 @@
+---
+const { direction = 'up', size = 20 } = Astro.props;
+---
+<svg class={'arrow ' + direction} width={size} height={size} viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true">
+  <path d="M3 12h17M13 5l7 7-7 7" />
+</svg>

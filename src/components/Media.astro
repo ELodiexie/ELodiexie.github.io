@@ -1,0 +1,55 @@
+---
+import type { Entry } from '../lib/archive';
+interface Props { item: Entry['data'] }
+const { item } = Astro.props;
+---
+{item.model && <section class="media">
+  <button class="button" data-model={item.model}>Open 3D model</button>
+  <div class="viewport" hidden></div>
+  <p role="status"></p>
+  <a class="textlink" href={item.model} download>Download GLB</a>
+</section>}
+{item.youtube && <section class="media">
+  <button class="button" data-youtube={item.youtube} data-title={item.title}>Play video</button>
+  <a class="textlink" href={'https://www.youtube.com/watch?v='+item.youtube}>Watch on YouTube</a>
+</section>}
+{item.video && <video controls playsinline preload="none" poster={item.cover?.src} src={item.video}>
+  {item.captions && <track kind="captions" label="English" srclang="en" src={item.captions}/>}
+</video>}
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-youtube]').forEach(button=>{
+    button.addEventListener('click',()=>{
+      const frame = document.createElement('iframe');
+      frame.title = button.dataset.title || 'Project video';
+      frame.src = 'https://www.youtube-nocookie.com/embed/'+button.dataset.youtube+'?autoplay=1';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+      frame.allowFullscreen = true;
+      button.replaceWith(frame);
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-model]').forEach(button=>{
+    button.addEventListener('click',async()=>{
+      const panel = button.parentElement!;
+      const view = panel.querySelector<HTMLElement>('.viewport')!;
+      const status = panel.querySelector('p')!;
+      button.disabled = true;
+      status.textContent = 'Loading model…';
+      try {
+        const {mount} = await import('../lib/viewer');
+        view.hidden = false;
+        const reset = await mount(view,button.dataset.model!);
+        button.hidden = true;
+        const home = document.createElement('button');
+        home.textContent = 'Reset view';
+        home.className = 'textlink';
+        home.onclick = reset;
+        view.after(home);
+        status.textContent = 'Drag to orbit. Scroll or pinch to zoom.';
+      } catch {
+        view.hidden = true;
+        button.disabled = false;
+        status.textContent = 'The 3D view is unavailable. Download the GLB to view it locally.';
+      }
+    });
+  });
+</script>
