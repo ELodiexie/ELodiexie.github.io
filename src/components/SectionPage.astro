@@ -1,0 +1,47 @@
+---
+import { archive, type RecordPage } from '../lib/archive';
+import { labels, dateLabel, sections, type Section } from '../lib/site';
+import Arrow from './Arrow.astro';
+import List from './List.astro';
+import Media from './Media.astro';
+
+interface Props { page: RecordPage }
+const { page } = Astro.props;
+const data = await archive();
+const section = page.id.split('/')[0] as Section;
+const { entries } = data.groups.find(group => group.section === section)!;
+const years = [...new Set(entries.map(entry => entry.data.date.getUTCFullYear()))];
+const item = page.data;
+const index = item.kind === 'section';
+const next = sections[(sections.indexOf(section) + 1) % sections.length];
+const related = item.kind === 'entry' ? data.entries.filter(entry =>
+  item.related.some(ref => ref.id === entry.id) ||
+  entry.data.related.some(ref => ref.id === page.id)
+) : [];
+---
+<article class="page">
+  <a class="return" href={index ? '/' : '/' + section + '/'}><Arrow direction="back" size={17}/> {index?'Home':labels[section]}</a>
+  <h1>{item.title}</h1>
+  <p class="dek">{item.summary}</p>
+  {item.kind==='entry' && <>
+    <div class="byline"><time>{dateLabel(item.date)}</time>{item.role && <span>{item.role}</span>}</div>
+    {item.cover && <img class="cover" src={item.cover.src} alt={item.cover.alt}/>}
+  </>}
+  <div class="prose"><slot/></div>
+  {item.kind==='entry' && <>
+    <Media item={item}/>
+    {(item.pdf || item.source) && <div class="actions">
+      {item.pdf && <a class="button" href={item.pdf}>Open PDF <Arrow/></a>}
+      {item.source && <a class="textlink" href={item.source}>Source <Arrow/></a>}
+    </div>}
+    {related.length>0 && <section class="block"><h2>Related entries</h2><List entries={related}/></section>}
+  </>}
+  {item.kind==='section' && <>
+    {item.pdf && <a class="button" href={item.pdf}>Open PDF <Arrow/></a>}
+    {years.map(year=><section class="block">
+      <h2>{year}</h2><List entries={entries.filter(e=>e.data.date.getUTCFullYear()===year)}/>
+    </section>)}
+    {!years.length && !item.pdf && !page.body?.trim() && <p class="empty">{section==='cv'?'The CV has not been published yet.':'No entries published yet.'}</p>}
+    <a class="next" href={'/' + next + '/'}>Next · {labels[next]} <Arrow direction="right"/></a>
+  </>}
+</article>

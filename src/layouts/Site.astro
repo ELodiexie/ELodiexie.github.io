@@ -1,0 +1,52 @@
+---
+import '../styles/site.css';
+import Arrow from '../components/Arrow.astro';
+import { profile, labels, sections } from '../lib/site';
+
+interface Props { title?: string; description?: string }
+const { title, description = profile.intro } = Astro.props;
+const section = Astro.url.pathname.split('/')[1];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title ? title + ' — ' : ''}{profile.name}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="frame">
+      <header class="topbar">
+        <a href="/" class="wordmark">
+          <span class="initials" aria-hidden="true">EX</span>
+          <span>{profile.name}</span>
+        </a>
+        <button class="toggle" aria-expanded="false" aria-controls="navigation">Menu <span></span></button>
+        <nav aria-label="Main" id="navigation">
+          <a href="/" aria-current={!section ? 'page' : undefined}>Home</a>
+          {sections.map(id => <a href={'/' + id + '/'} class:list={{cv:id==='cv'}} aria-current={section===id?'page':undefined}>
+            {labels[id]}{id==='cv' && <Arrow size={16}/>}
+          </a>)}
+        </nav>
+      </header>
+      <main id="main"><slot/></main>
+      <footer><span>© {profile.name}</span><a href="#top">Back to top <Arrow direction="north" size={16}/></a></footer>
+    </div>
+    <script>
+      const menu = document.querySelector<HTMLButtonElement>('.toggle')!;
+      const setOpen = (open:boolean) => menu.setAttribute('aria-expanded', String(open));
+      menu.addEventListener('click', () => setOpen(menu.getAttribute('aria-expanded') !== 'true'));
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+          setOpen(false);
+          menu.focus();
+        }
+      });
+      document.addEventListener('click', e => {
+        if (e.target instanceof Node && !menu.contains(e.target)) setOpen(false);
+      });
+    </script>
+  </body>
+</html>

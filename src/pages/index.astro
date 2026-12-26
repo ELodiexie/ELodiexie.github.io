@@ -1,0 +1,48 @@
+---
+import Site from '../layouts/Site.astro';
+import Arrow from '../components/Arrow.astro';
+import List from '../components/List.astro';
+import { profile, number } from '../lib/site';
+import { archive } from '../lib/archive';
+
+const { groups, entries } = await archive();
+const featured = entries
+  .filter(entry => entry.id.startsWith('projects/') && entry.data.featured)
+  .sort((a, b) => a.data.featured! - b.data.featured!)
+  .slice(0, 3);
+const recent = entries.filter(entry => entry.id.startsWith('journal/')).slice(0, 3);
+const cv = groups.find(group => group.section === 'cv')!.index.data;
+---
+<Site>
+  <div class="overview">
+    <section class="hero">
+      {profile.portrait && <img class="portrait" src={profile.portrait} alt={profile.name} width="116" height="116"/>}
+      <div class="eyebrow">Student portfolio</div>
+      <h1>{profile.name}</h1>
+      <p>{profile.intro}</p>
+      <div class="actions">
+        <a class="button" href="/projects/">View projects <Arrow direction="right"/></a>
+        <a class="textlink" href={cv.pdf ?? '/cv/'}>View CV <Arrow size={18}/></a>
+      </div>
+    </section>
+    <section class="directory">
+      <h2>Contents</h2>
+      {groups.map(({index, section}, i) =>
+        <a class="row" href={'/' + section + '/'}>
+          <span class="num">{number(i + 1)}</span>
+          <h3>{index.data.title}</h3>
+          <span class="summary">{index.data.summary}</span>
+          <Arrow size={21}/>
+        </a>
+      )}
+    </section>
+    {featured.length > 0 && <section class="block">
+      <h2>Selected projects</h2>
+      <List entries={featured}/>
+    </section>}
+  </div>
+  {recent.length > 0 && <section class="block">
+    <h2>Latest notes</h2>
+    <List entries={recent}/>
+  </section>}
+</Site>
