@@ -25,8 +25,9 @@
 | --- | --- | --- |
 | 姓名、简介、栏目 | `src/lib/site.ts` | 新增栏目时同步名称、顺序及该目录的 `index.md` |
 | 首页与公共导航 | `src/pages/index.astro`、`src/layouts/Site.astro` | 保留跳转到正文、键盘操作和手机菜单 |
-| 栏目与详情路由 | `src/pages/[...path].astro`、`src/components/SectionPage.astro` | 由内容 ID 生成静态路径，页面链接末尾保留斜杠 |
-| 兴趣分类和作品图集 | `src/components/InterestDirectory.astro`、`src/components/InterestPage.astro` | 使用 `kind: interest` 的 Markdown；作品状态、学年或月份、可选照片来自内容字段，不改首页布局 |
+| 栏目与详情路由 | `src/pages/[...path].astro`、`src/components/SectionPage.astro`、`src/components/WorkDetail.astro` | 由内容 ID 与作品 ID 生成静态路径，页面链接末尾保留斜杠 |
+| 兴趣分类和作品图集 | `InterestDirectory.astro`、`InterestPage.astro`、`WorkIndex.astro`、`PhotoGrid.astro`、`JournalGallery.astro` | 位于 `src/components/`；使用 `kind: interest` 的 Markdown，作品状态、学年/月、照片及 CJ 月份数据来自内容字段 |
+| 顶部子导航、侧栏与绘画浏览 | `src/layouts/Site.astro`、`public/scripts/work-index.js`、`public/scripts/journal-gallery.js` | 检查桌面下拉、窄屏菜单及侧栏、键盘、月份跳转、左右滑动、详情链接及大图关闭 |
 | 内容字段 | `src/content.config.ts` | 修改字段时同步内容规范、渲染与校验 |
 | 归档和引用 | `src/lib/archive.ts`、`src/components/List.astro` | 按日期倒序，过滤草稿，检查已发布的关联和结构化媒体路径 |
 | 交互与媒体 | `src/components/Media.astro`、`src/lib/viewer.ts` | 读者点击才加载 3D 查看器和 YouTube 嵌入 |

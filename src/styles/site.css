@@ -26,18 +26,43 @@ a:hover,button:hover {color:var(--accent)}
 .skip:focus {top:5px}
 .frame {width:min(86%,1180px); margin:auto; min-height:100svh; display:flex; flex-direction:column}
 main {flex:1; min-width:0}
-.topbar, nav, nav a, footer, footer a, .wordmark, .actions, .button, .textlink, .next, .return, .byline {display:flex; align-items:center}
+.topbar, .topbar nav, .topbar nav a, footer, footer a, .wordmark, .actions, .button, .textlink, .next, .return, .byline {display:flex; align-items:center}
 .topbar, footer {justify-content:space-between; border-bottom:1px solid var(--line); min-height:96px; gap:20px}
 .wordmark {gap:13px; font:550 25px/1 var(--serif); letter-spacing:-.045em; white-space:nowrap}
 .wordmark>span:last-child {padding-top:5px}
 .initials {letter-spacing:-.1em; padding:5px 4px 0 0; color:var(--accent); font:520 28px/1 var(--serif)}
 .initials + span {border-left:1px solid var(--line); padding-left:17px}
-nav {gap:clamp(20px,2.4vw,40px); font-weight:500; font-size:14px}
-nav a {position:relative; min-height:42px; gap:6px}
-nav a[aria-current] {color:var(--accent)}
-nav a[aria-current]:after {content:''; width:100%; height:2px; background:currentColor; position:absolute; bottom:0}
-nav .cv {border:1px solid var(--line); padding:0 15px; border-radius:5px}
-nav .cv:hover {border-color:currentColor}
+.topbar nav {gap:clamp(20px,2.4vw,40px); font-weight:500; font-size:14px}
+.topbar nav a {position:relative; min-height:42px; gap:6px}
+.topbar nav a[aria-current] {color:var(--accent)}
+.topbar nav>a[aria-current]:after {content:''; width:100%; height:2px; background:currentColor; position:absolute; bottom:0}
+.topbar nav .cv {border:1px solid var(--line); padding:0 15px; border-radius:5px}
+.topbar nav .cv:hover {border-color:currentColor}
+.nav-dropdown { position:relative; }
+.nav-dropdown summary { display:flex; align-items:center; gap:7px; min-height:42px; cursor:pointer; list-style:none; white-space:nowrap; position:relative; }
+.nav-dropdown summary::-webkit-details-marker { display:none; }
+.nav-dropdown summary:hover,.nav-dropdown[open] summary,.nav-dropdown summary.active-section { color:var(--accent); }
+.nav-dropdown summary.active-section:after { content:''; position:absolute; bottom:0; inset-inline:0; height:2px; background:currentColor; }
+.nav-chevron { width:7px; height:7px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); margin:0 1px 3px 1px; transition:transform .17s ease; }
+.nav-dropdown[open] .nav-chevron { transform:rotate(225deg); margin-top:5px; }
+.nav-submenu { position:absolute; top:100%; right:0; min-width:210px; width:max-content; max-width:300px; background:var(--paper); border:1px solid var(--line); padding:6px; z-index:10; box-shadow:0 9px 30px #22232116; border-radius:4px; }
+.topbar .nav-submenu a { min-height:40px; padding:8px 12px; font-size:14px; white-space:normal; border-radius:2px; }
+.nav-submenu a:hover,.nav-submenu a[aria-current] { background:#f2ebe9; color:var(--accent); }
+.nav-submenu .nav-overview { border-bottom:1px solid var(--line); border-radius:0; font-weight:650; margin-bottom:4px; }
+@media (min-width:901px) and (prefers-reduced-motion:no-preference) {
+  .nav-dropdown[open] .nav-submenu { animation:nav-drop-in .17s ease-out both; }
+  .nav-dropdown[open][data-closing] .nav-submenu { animation:nav-drop-out .15s ease-in both; }
+  .nav-dropdown[data-closing] .nav-chevron { transform:rotate(45deg); }
+  @keyframes nav-drop-in {
+    from { opacity:0; transform:translateY(-6px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  @keyframes nav-drop-out {
+    from { opacity:1; transform:translateY(0); }
+    to { opacity:0; transform:translateY(-6px); }
+  }
+}
+@media(prefers-reduced-motion:reduce) { .nav-chevron { transition:none; } }
 .toggle {display:none}
 .arrow {flex:none}
 .arrow.up {transform:rotate(-45deg)}
@@ -100,7 +125,7 @@ body {border-top:4px solid var(--accent)}
 .portrait {display:block; margin-bottom:24px; object-fit:cover; border-radius:50%}
 @media(max-width:1060px) {
   .frame {width:90%}
-  nav {gap:16px}
+  .topbar nav {gap:16px}
   .overview {grid-template-columns:43% 51%}
   .hero h1 {font-size:7vw}
 }
@@ -111,10 +136,14 @@ body {border-top:4px solid var(--accent)}
   .initials {font-size:24px}
   .toggle {display:flex; align-items:center; gap:10px; font-size:14px; min-height:44px}
   .toggle span {height:8px; width:20px; border-block:1.5px solid currentColor}
-  nav {display:none; position:absolute; top:100%; background:var(--paper); left:-2vw; width:calc(100% + 4vw); box-shadow:0 12px 15px #1d233018; padding:16px 2vw; flex-direction:column; align-items:stretch; gap:3px}
-  nav a,nav .cv {border:0; padding:6px 10px; font-size:16px}
-  nav a[aria-current]:after {display:none}
-  .toggle[aria-expanded=true] + nav {display:flex}
+  .topbar nav {display:none; position:absolute; top:100%; background:var(--paper); left:-2vw; width:calc(100% + 4vw); box-shadow:0 12px 15px #1d233018; padding:16px 2vw; flex-direction:column; align-items:stretch; gap:3px; max-height:calc(100dvh - 90px); overflow-y:auto}
+  .topbar nav a,.topbar nav .cv {border:0; padding:6px 10px; font-size:16px}
+  .topbar nav>a[aria-current]:after,.nav-dropdown summary.active-section:after {display:none}
+  .nav-dropdown summary { min-height:44px; padding:6px 10px; font-size:16px; justify-content:space-between; }
+  .nav-submenu { position:static; width:auto; min-width:0; max-width:none; margin:0 10px 4px; padding:0 0 0 12px; border:0; border-left:1px solid var(--line); box-shadow:none; }
+  .topbar .nav-submenu a { min-height:42px; padding:8px 10px; }
+  .nav-submenu .nav-overview { margin-bottom:2px; }
+  .topbar .toggle[aria-expanded=true] + nav {display:flex}
   .overview {display:block; padding:54px 0}
   .hero {padding:0 0 60px}
   .hero h1 {font-size:clamp(58px,10vw,82px)}

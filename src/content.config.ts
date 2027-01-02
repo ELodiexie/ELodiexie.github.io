@@ -12,6 +12,17 @@ const photo = z.object({
   alt: z.string().trim().min(1),
   caption: z.string().trim().min(1).optional(),
 });
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const artworkAlbum = z.object({
+  id: slug,
+  title: z.string().trim().min(1),
+  description: z.string().trim().min(1).optional(),
+  artworks: z.array(z.object({
+    id: slug,
+    title: z.string().trim().min(1),
+    photos: z.array(photo).min(1),
+  })).min(1),
+});
 
 const portfolio = defineCollection({
   loader: glob({ pattern: '*/*.md', base: './src/content' }),
@@ -24,13 +35,16 @@ const portfolio = defineCollection({
       kind: z.literal('interest'),
       order: z.number().int().positive(),
       cover: photo.optional(),
+      layout: z.enum(['gallery', 'projects']).default('gallery'),
       works: z.array(z.object({
-        id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        id: slug,
         title: z.string().trim().min(1),
         period: z.string().trim().min(1),
         status: z.enum(['completed', 'in-progress']),
         description: z.string().trim().min(1).optional(),
+        detail: z.string().trim().min(1).optional(),
         photos: z.array(photo).default([]),
+        albums: z.array(artworkAlbum).default([]),
       })).default([]),
     }),
     common.extend({

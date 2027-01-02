@@ -73,6 +73,32 @@ works:
 
 `cover` 可选，使用与 `photos` 相同的 `src`、`alt` 和可选 `caption` 字段，显示在分类目录。`works` 可省略；有作品时，每个 `id` 在分类内唯一，`period` 按填写顺序分组（例如真实学年、月份），`status` 为 `completed` 或 `in-progress`。预计完成月份须明确标注为预计，不当作已完成日期。`description` 和 `photos` 均可省略；暂无照片的真实作品仅显示标题、状态与已确认的简述，不使用占位图。第一张图作为主图，其余照片通过 More photos 展开。点击照片可在原页弹出大图，通过 Close、Esc 或点击遮罩关闭；无 JavaScript 时仍可打开原图。只录入本人作品及允许公开的过程图，去除定位和原始拍摄元数据；不搬运 Pinterest 等参考图，不使用包含未经许可同学肖像或私人信息的照片。分类页和 `public/` 素材均会进入静态构建，本地预览通过后须由 Elodie 确认公开范围再提交。
 
+### 作品详情页与绘画项目
+
+每个 `works[].id` 自动生成独立详情页 `/interests/<分类>/<作品-id>/`，与分类页的作品锚点并存。标题和 View work / View project 链接进入详情页，详情页复用原描述、照片及导航。后续可以选填 `works[].detail`（以空行分隔段落的纯文字长介绍），不必另外创建 Markdown 文件。稳定的作品 ID 不随英文标题变化。
+
+分类可选 `layout: projects`（默认 `gallery`）。绘画以项目为作品条目，按实际时间顺序展示。需要按月份整理一系列插画时，可在项目下使用 `albums`：
+
+```yaml
+  - id: cj-example
+    title: Communication Journal
+    period: 2025–26
+    status: completed
+    albums:
+      - id: cj-2025-08
+        title: August 2025
+        description: A short factual description of this month's studies.
+        artworks:
+          - id: cj-2025-08-01
+            title: Character study
+            photos:
+              - src: /images/interests/drawing-and-painting/example.webp
+                alt: Describe the illustration.
+                caption: Character study.
+```
+
+每个月份和每幅插画的 ID 都需在同一分类内唯一；每幅插画至少一张图，其他角度/局部放在同一 `photos` 数组中，第一张为主图。项目、月份与插画顺序由数组顺序决定；月份和作品照片全部经过路径检查。只有允许公开的画作部分才可录入；不得为了补充照片把私人课堂记录一起公开。滑动图集不依赖外部组件，图片仍可独立打开。
+
 ## 模型与视频
 
 从 Blender 导出包含材质和贴图的单个标准 GLB，保留原始 .blend 在私有工作区。现有 Three.js 查看器支持按需加载、轨道观察、缩放和重置，保留下载入口。尚未做特定模型的关节控制或坐标换算。接入时需明确节点名、旋转轴、零位、长度单位、坐标系定义和关节范围。计算量确有瓶颈时再评估 Rust 与 WebAssembly。

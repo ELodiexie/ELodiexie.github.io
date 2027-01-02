@@ -1,20 +1,30 @@
 ---
 import { render } from 'astro:content';
-import { archive, type RecordPage } from '../lib/archive';
+import { archive, type Interest, type RecordPage } from '../lib/archive';
 import Site from '../layouts/Site.astro';
 import SectionPage from '../components/SectionPage.astro';
 import InterestPage from '../components/InterestPage.astro';
+import WorkDetail from '../components/WorkDetail.astro';
 
 export async function getStaticPaths() {
   const { groups, interests } = await archive();
-  return [...groups.flatMap(({index, entries}) => [index, ...entries]), ...interests]
-    .map(page => ({ params: {path: page.id}, props: {page} }));
+  return [
+    ...[...groups.flatMap(({index, entries}) => [index, ...entries]), ...interests]
+      .map(page => ({ params: {path: page.id}, props: {page} })),
+    ...interests.flatMap(page => page.data.works.map(work => ({
+      params: {path: page.id + '/' + work.id}, props: {page, workId: work.id},
+    }))),
+  ];
 }
 
-interface Props { page: RecordPage }
-const { page } = Astro.props;
+interface Props { page: RecordPage; workId?: string }
+const { page, workId } = Astro.props;
+const interest = page.data.kind === 'interest' ? page as Interest : undefined;
+const work = interest?.data.works.find(work => work.id === workId);
 const { Content } = await render(page);
 ---
-<Site title={page.data.title} description={page.data.summary}>
-  {page.data.kind === 'interest' ? <InterestPage item={page.data} hasBody={!!page.body?.trim()}><Content/></InterestPage> : <SectionPage page={page}><Content/></SectionPage>}
+<Site title={work?.title ?? page.data.title} description={work?.description ?? page.data.summary}>
+  {interest && work ? <WorkDetail interest={interest} work={work}/> :
+   interest ? <InterestPage interest={interest} hasBody={!!page.body?.trim()}><Content/></InterestPage> :
+   <SectionPage page={page}><Content/></SectionPage>}
 </Site>

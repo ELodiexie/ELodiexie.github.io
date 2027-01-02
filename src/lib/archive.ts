@@ -7,6 +7,11 @@ export type RecordPage = CollectionEntry<'portfolio'>;
 type SectionIndex = RecordPage & {data: Extract<RecordPage['data'], {kind:'section'}>};
 export type Entry = RecordPage & {data: Extract<RecordPage['data'], {kind:'entry'}>};
 export type Interest = RecordPage & {data: Extract<RecordPage['data'], {kind:'interest'}>};
+export type Work = Interest['data']['works'][number];
+export type Photo = Work['photos'][number];
+export const workHref = (interestId: string, workId: string) => '/' + interestId + '/' + workId + '/';
+export const workPhotos = (work: Work): Photo[] =>
+  [...work.photos, ...work.albums.flatMap(album => album.artworks.flatMap(artwork => artwork.photos))];
 
 export async function archive() {
   const pages = await getCollection('portfolio');
@@ -18,10 +23,13 @@ export async function archive() {
     if (!interest.id.startsWith('interests/')) throw new Error('Interest outside interests: ' + interest.id);
     const ids = interest.data.works.map(work => work.id);
     if (new Set(ids).size !== ids.length) throw new Error('Duplicate artwork ID in ' + interest.id);
+    const anchors = interest.data.works.flatMap(work => [work.id, ...work.albums.flatMap(album =>
+      [album.id, ...album.artworks.map(artwork => artwork.id)])]);
+    if (new Set(anchors).size !== anchors.length) throw new Error('Duplicate portfolio anchor in ' + interest.id);
   }
   const assets = [profile.portrait, ...pages.flatMap(({ data }) => {
     if (data.kind === 'section') return [data.pdf];
-    if (data.kind === 'interest') return [data.cover?.src, ...data.works.flatMap(work => work.photos.map(photo => photo.src))];
+    if (data.kind === 'interest') return [data.cover?.src, ...data.works.flatMap(work => workPhotos(work).map(photo => photo.src))];
     if (data.draft) return [];
     return [data.pdf, data.cover?.src, data.model, data.video, data.captions];
   })];

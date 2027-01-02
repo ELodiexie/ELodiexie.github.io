@@ -1,0 +1,83 @@
+---
+import type { Work } from '../lib/archive';
+import Arrow from './Arrow.astro';
+interface Props { work: Work }
+const { work } = Astro.props;
+const count = work.albums.reduce((sum, album) => sum + album.artworks.length, 0);
+const railId = work.id + '-gallery';
+---
+{count > 0 && <section class="journal-gallery" data-journal-gallery aria-label={work.title + ' illustration gallery'}>
+  <div class="journal-header">
+    <p class="journal-count">{count} illustrations · {work.albums.length} months</p>
+    <div class="journal-controls" aria-label="Gallery navigation" data-controls hidden>
+      <button type="button" data-prev aria-label="Previous illustration" aria-controls={railId}><Arrow direction="back" size={19}/></button>
+      <span data-position aria-live="polite">1 / {count}</span>
+      <button type="button" data-next aria-label="Next illustration" aria-controls={railId}><Arrow direction="right" size={19}/></button>
+    </div>
+  </div>
+  <nav class="album-months" aria-label="Jump to a month">
+    {work.albums.map((album,i) => <a href={'#'+album.id} data-month={album.id} aria-current={i === 0 ? 'true' : undefined}>{album.title}</a>)}
+  </nav>
+  <div class="journal-rail" id={railId} data-rail tabindex="0" role="region" aria-label="Swipe or use arrow keys to browse illustrations">
+    {work.albums.map(album => album.artworks.map((artwork,i) => <article class="journal-card"
+      id={i === 0 ? album.id : undefined} data-slide data-album={album.id} data-title={album.title} data-description={album.description ?? ''}>
+      <span class="card-month">{album.title}</span>
+      <figure id={artwork.id} class="study-main">
+        <a data-photo href={artwork.photos[0].src} aria-label={'View larger illustration: '+artwork.photos[0].alt}>
+          <img loading="lazy" src={artwork.photos[0].src} alt={artwork.photos[0].alt}/>
+        </a>
+        <figcaption>{artwork.title}</figcaption>
+      </figure>
+      {artwork.photos.length > 1 && <div class="additional-views" aria-label="Additional views">
+        {artwork.photos.slice(1).map(photo => <figure><a data-photo href={photo.src} aria-label={'View larger photo: '+photo.alt}>
+          <img loading="lazy" src={photo.src} alt={photo.alt}/>
+          </a><figcaption class="sr-only">{photo.caption ?? photo.alt}</figcaption></figure>)}
+      </div>}
+    </article>))}
+  </div>
+  <p class="month-description" data-month-description>{work.albums[0].description}</p>
+</section>}
+<script is:inline src="/scripts/journal-gallery.js" defer></script>
+<style>
+  .journal-gallery { margin:22px 0 0; min-width:0; }
+  .journal-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+  .journal-count { font-size:13px; color:var(--muted); font-weight:550; }
+  .journal-controls { display:flex; align-items:center; gap:9px; font-variant-numeric:tabular-nums; }
+  .journal-controls span { color:var(--muted); font-size:12px; min-width:46px; text-align:center; }
+  .journal-controls button { display:grid; place-items:center; width:40px; height:40px; border:1px solid var(--line); border-radius:50%; color:var(--accent); flex:none; }
+  .journal-controls button:hover:not(:disabled) { border-color:var(--accent); background:#f4ebed; }
+  .journal-controls button:disabled { color:#a5a19a; cursor:default; opacity:.6; }
+  .album-months { display:flex; align-items:stretch; gap:7px; overflow-x:auto; padding:4px 4px 9px; scrollbar-width:thin; }
+  .album-months a { white-space:nowrap; flex:none; font-size:12px; padding:7px 12px; border:1px solid var(--line); border-radius:3px; min-height:36px; }
+  .album-months a[aria-current] { background:var(--accent); border-color:var(--accent); color:white; }
+  .journal-rail {
+    --slide-width:min(72vw, 258px);
+    display:flex; align-items:flex-start; gap:15px; overflow-x:auto; overscroll-behavior-inline:contain;
+    scroll-snap-type:x mandatory; padding:15px max(8px,calc((100% - var(--slide-width))/2)) 18px;
+    background:#f3f0ea; border:1px solid var(--line); scrollbar-width:thin; scroll-behavior:smooth;
+  }
+  .journal-card {
+    flex:0 0 var(--slide-width); min-width:0; scroll-snap-align:center; padding:12px;
+    background:var(--paper); border:1px solid var(--line); border-radius:3px;
+    transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; transform-origin:center center;
+  }
+  .journal-gallery[data-enhanced] .journal-card:not([data-current]) { transform:scale(.94); }
+  .journal-card[data-current] { border-color:#ac7e85; box-shadow:0 3px 10px #44333215; }
+  .card-month { display:block; color:var(--muted); font:500 12px/1.5 var(--sans); margin-bottom:9px; }
+  figure { margin:0; min-width:0; }
+  .study-main a { display:block; background:#ede9e1; }
+  .study-main img { display:block; width:100%; height:clamp(220px,33vw,310px); object-fit:contain; }
+  .study-main figcaption { font:500 14px/1.4 var(--sans); margin-top:11px; overflow-wrap:anywhere; }
+  .additional-views { display:flex; gap:8px; margin-top:9px; }
+  .additional-views img { width:48px; height:52px; display:block; object-fit:contain; background:#ede9e1; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  .month-description { margin-top:10px; min-height:2.8em; font-size:13px; line-height:1.5; color:var(--muted); }
+  @media(max-width:660px) {
+    .journal-rail { --slide-width:min(69vw, 250px); gap:10px; }
+    .study-main img { height:270px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .journal-rail { scroll-behavior:auto; }
+    .journal-card { transition:none; }
+  }
+</style>

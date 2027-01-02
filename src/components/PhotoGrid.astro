@@ -1,0 +1,27 @@
+---
+import type { Photo } from '../lib/archive';
+interface Props { photos: Photo[]; detail?: boolean }
+const { photos, detail = false } = Astro.props;
+---
+{photos.length > 0 && <div class:list={['photo-grid', {detail}]}>
+  {photos.map(photo => <figure>
+    <a data-photo href={photo.src} aria-label={'View larger photo: ' + photo.alt}>
+      <img loading="lazy" src={photo.src} alt={photo.alt}/>
+    </a>
+    {photo.caption && <figcaption>{photo.caption}</figcaption>}
+  </figure>)}
+</div>}
+<style>
+  .photo-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; align-items:start; }
+  .photo-grid.detail { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+  .photo-grid.detail figure:first-child { grid-column:1/-1; }
+  figure { margin:0; min-width:0; }
+  figure a { display:block; background:#f1eee8; }
+  img { display:block; width:100%; height:auto; aspect-ratio:5/4; object-fit:contain; }
+  .detail figure:first-child img { aspect-ratio:auto; max-height:580px; }
+  figcaption { color:var(--muted); font:400 12px/1.5 var(--sans); margin-top:7px; }
+  @media(max-width:660px) {
+    .photo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .photo-grid.detail { grid-template-columns:minmax(0,1fr); }
+  }
+</style>

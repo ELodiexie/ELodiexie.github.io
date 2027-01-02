@@ -2,10 +2,19 @@
 import '../styles/site.css';
 import Arrow from '../components/Arrow.astro';
 import { profile, labels, sections } from '../lib/site';
+import { archive } from '../lib/archive';
 
 interface Props { title?: string; description?: string }
 const { title, description = profile.intro } = Astro.props;
 const section = Astro.url.pathname.split('/')[1];
+const { groups, interests } = await archive();
+const navigationGroups = sections.map(id => ({
+  id,
+  children: id === 'interests'
+    ? interests.map(interest => ({id:interest.id, title:interest.data.title}))
+    : (groups.find(group => group.section === id)?.entries ?? []).map(entry => ({id:entry.id,title:entry.data.title})),
+}));
+const path = Astro.url.pathname.replace(/\/$/, '');
 ---
 <!doctype html>
 <html lang="en">
@@ -26,7 +35,16 @@ const section = Astro.url.pathname.split('/')[1];
         <button class="toggle" aria-expanded="false" aria-controls="navigation">Menu <span></span></button>
         <nav aria-label="Main" id="navigation">
           <a href="/" aria-current={!section ? 'page' : undefined}>Home</a>
-          {sections.map(id => <a href={'/' + id + '/'} class:list={{cv:id==='cv'}} aria-current={section===id?'page':undefined}>
+          {navigationGroups.map(({id,children}) => children.length > 0 && id !== 'cv' ? (
+            <details class="nav-dropdown" data-nav-dropdown>
+              <summary class:list={{'active-section':section===id}}>{labels[id]} <span class="nav-chevron" aria-hidden="true"></span></summary>
+              <div class="nav-submenu">
+                <a class="nav-overview" href={'/' + id + '/'} aria-current={path === '/' + id ? 'page' : undefined}>All {labels[id]}</a>
+                {children.map(child => <a href={'/' + child.id + '/'}
+                  aria-current={path === '/' + child.id ? 'page' : path.startsWith('/' + child.id + '/') ? 'location' : undefined}>{child.title}</a>)}
+              </div>
+            </details>
+          ) : <a href={'/' + id + '/'} class:list={{cv:id==='cv'}} aria-current={section===id?'page':undefined}>
             {labels[id]}{id==='cv' && <Arrow size={16}/>}
           </a>)}
         </nav>
@@ -36,16 +54,99 @@ const section = Astro.url.pathname.split('/')[1];
     </div>
     <script>
       const menu = document.querySelector<HTMLButtonElement>('.toggle')!;
-      const setOpen = (open:boolean) => menu.setAttribute('aria-expanded', String(open));
+      const navigation = document.querySelector<HTMLElement>('#navigation')!;
+      const dropdowns = Array.from(navigation.querySelectorAll<HTMLDetailsElement>('[data-nav-dropdown]'));
+      const hoverMenus = window.matchMedia('(min-width: 901px) and (any-hover: hover) and (any-pointer: fine)');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const hovered = new Set<HTMLDetailsElement>();
+      const closeTimers = new Map<HTMLDetailsElement, number>();
+      const cancelClose = (dropdown: HTMLDetailsElement) => {
+        window.clearTimeout(closeTimers.get(dropdown));
+        closeTimers.delete(dropdown);
+        dropdown.removeAttribute('data-closing');
+      };
+      const closeDropdowns = (except?: HTMLDetailsElement) => {
+        for (const dropdown of dropdowns) if (dropdown !== except) {
+          cancelClose(dropdown);
+          dropdown.open = false;
+        }
+      };
+      const showDropdown = (dropdown: HTMLDetailsElement) => {
+        cancelClose(dropdown);
+        closeDropdowns(dropdown);
+        dropdown.open = true;
+      };
+      const closeOnLeave = (dropdown: HTMLDetailsElement) => {
+        cancelClose(dropdown);
+        if (!dropdown.open) return;
+        closeTimers.set(dropdown, window.setTimeout(() => {
+          closeTimers.delete(dropdown);
+          if (hovered.has(dropdown) || dropdown.querySelector(':focus-visible')) return;
+          if (reducedMotion.matches) {
+            dropdown.open = false;
+            return;
+          }
+          dropdown.setAttribute('data-closing', '');
+          closeTimers.set(dropdown, window.setTimeout(() => {
+            cancelClose(dropdown);
+            dropdown.open = false;
+          }, 150));
+        }, 100));
+      };
+      const setOpen = (open:boolean) => {
+        menu.setAttribute('aria-expanded', String(open));
+        if (!open) closeDropdowns();
+      };
       menu.addEventListener('click', () => setOpen(menu.getAttribute('aria-expanded') !== 'true'));
+      for (const dropdown of dropdowns) {
+        dropdown.addEventListener('toggle', () => {
+          if (dropdown.open) closeDropdowns(dropdown);
+          else cancelClose(dropdown);
+        });
+        dropdown.addEventListener('pointerenter', event => {
+          if (!hoverMenus.matches || event.pointerType !== 'mouse') return;
+          hovered.add(dropdown);
+          showDropdown(dropdown);
+        });
+        dropdown.addEventListener('pointerleave', event => {
+          if (event.pointerType !== 'mouse') return;
+          hovered.delete(dropdown);
+          if (hoverMenus.matches) closeOnLeave(dropdown);
+        });
+        dropdown.addEventListener('focusin', () => cancelClose(dropdown));
+        dropdown.addEventListener('focusout', event => {
+          if (hoverMenus.matches && !hovered.has(dropdown) &&
+              (!(event.relatedTarget instanceof Node) || !dropdown.contains(event.relatedTarget))) {
+            closeOnLeave(dropdown);
+          }
+        });
+        dropdown.querySelector('summary')?.addEventListener('click', event => {
+          // Keep a mouse-opened menu open when its heading is clicked. Native
+          // summary activation still works with touch and the keyboard.
+          if (hoverMenus.matches && hovered.has(dropdown) && event.detail > 0) {
+            event.preventDefault();
+            showDropdown(dropdown);
+          }
+        });
+      }
+      hoverMenus.addEventListener('change', () => {
+        hovered.clear();
+        closeDropdowns();
+      });
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        if (event.key !== 'Escape') return;
+        const opened = dropdowns.find(dropdown => dropdown.open);
+        if (opened) {
+          cancelClose(opened);
+          opened.open = false;
+          opened.querySelector('summary')?.focus();
+        } else if (menu.getAttribute('aria-expanded') === 'true') {
           setOpen(false);
           menu.focus();
         }
       });
       document.addEventListener('click', e => {
-        if (e.target instanceof Node && !menu.contains(e.target)) setOpen(false);
+        if (e.target instanceof Node && !menu.contains(e.target) && !navigation.contains(e.target)) setOpen(false);
       });
     </script>
   </body>

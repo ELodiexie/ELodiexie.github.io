@@ -1,0 +1,52 @@
+---
+import { type Interest, type Work, workHref, workPhotos } from '../lib/archive';
+import Arrow from './Arrow.astro';
+import WorkIndex from './WorkIndex.astro';
+import PhotoGrid from './PhotoGrid.astro';
+import PhotoViewer from './PhotoViewer.astro';
+import JournalGallery from './JournalGallery.astro';
+
+interface Props { interest: Interest; work: Work }
+const { interest, work } = Astro.props;
+const works = interest.data.works;
+const index = works.findIndex(w => w.id === work.id);
+const previous = works[index - 1];
+const next = works[index + 1];
+---
+<article class="page work-detail">
+  <a class="return" href={'/' + interest.id + '/#' + work.id}><Arrow direction="back" size={17}/> {interest.data.title}</a>
+  <p class="detail-period">{work.period}</p>
+  <h1>{work.title}</h1>
+  {interest.data.layout !== 'projects' && <p class:list={['detail-status', {'in-progress': work.status === 'in-progress'}]}>{work.status === 'completed' ? 'Completed' : 'In progress'}</p>}
+  <div class="detail-layout">
+    <WorkIndex interest={interest} current={work}/>
+    <div class="detail-content">
+      {work.description && <p class="detail-description">{work.description}</p>}
+      {work.detail && <div class="prose">{work.detail.split(/\n\s*\n/).map(paragraph => <p>{paragraph}</p>)}</div>}
+      {work.albums.length > 0 && <JournalGallery work={work}/>}
+      <PhotoGrid photos={work.photos} detail/>
+      {(previous || next) && <div class="adjacent-works" aria-label="Browse more works">
+        {previous && <a href={workHref(interest.id,previous.id)}><Arrow direction="back" size={19}/><span><small>Previous</small>{previous.title}</span></a>}
+        {next && <a class="next-work" href={workHref(interest.id,next.id)}><span><small>Next</small>{next.title}</span><Arrow direction="right" size={19}/></a>}
+      </div>}
+    </div>
+  </div>
+</article>
+{workPhotos(work).length > 0 && <PhotoViewer/>}
+<style>
+  .work-detail { max-width:1180px; }
+  .detail-period { font-size:14px; color:var(--accent); font-weight:550; margin-bottom:10px; }
+  .detail-status { font-size:14px; color:var(--muted); }
+  .detail-status.in-progress { color:var(--accent); }
+  .detail-layout { display:grid; grid-template-columns:minmax(168px,215px) minmax(0,1fr); gap:36px; align-items:start; margin-top:36px; }
+  .detail-content { min-width:0; }
+  .detail-description { font-size:17px; line-height:1.7; color:var(--ink); margin:0 0 24px; max-width:72ch; }
+  .adjacent-works { display:flex; justify-content:space-between; gap:20px; margin-top:44px; border-top:1px solid var(--line); padding-top:24px; }
+  .adjacent-works a { display:flex; gap:10px; align-items:center; min-width:0; font-size:14px; color:var(--accent); flex:1; }
+  .adjacent-works small { display:block; color:var(--muted); font-size:12px; margin-bottom:4px; }
+  .next-work { margin-left:auto; justify-content:end; text-align:right; }
+  @media(max-width:1080px) { .detail-layout { grid-template-columns:minmax(155px,185px) minmax(0,1fr); gap:26px; } }
+  @media(max-width:900px) { .detail-layout { grid-template-columns:minmax(0,1fr); gap:24px; margin-top:28px; } }
+  @media(max-width:660px) { .adjacent-works { flex-direction:column; } .next-work { align-self:end; } }
+  @media print { .detail-layout { display:block; } .detail-layout :global(.work-index) { display:none; } }
+</style>

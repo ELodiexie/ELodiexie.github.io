@@ -12,7 +12,7 @@ const { interests } = Astro.props;
       <div>
         <h2>{data.title}</h2>
         <p>{data.summary}</p>
-        {!!data.works.length && <span class="count">{data.works.length} works and studies</span>}
+        {!!data.works.length && <span class="count">{data.works.length} {data.layout === 'projects' ? 'projects' : 'works and studies'}</span>}
       </div>
       <Arrow/>
     </a>

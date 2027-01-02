@@ -1,0 +1,48 @@
+---
+import type { Interest, Work } from '../lib/archive';
+import { workHref } from '../lib/archive';
+
+interface Props { interest: Interest; current?: Work }
+const { interest, current } = Astro.props;
+const periods = [...new Set(interest.data.works.map(work => work.period))];
+---
+{periods.length > 0 && <aside class="work-index" aria-label="Portfolio navigation">
+  <details data-work-index open>
+    <summary>{interest.data.layout === 'projects' ? 'Projects' : 'Works'} <span aria-hidden="true"></span></summary>
+    <nav aria-label={interest.data.title + ' works'}>
+      {current && <a class="all-works" href={'/' + interest.id + '/'}>All {interest.data.layout === 'projects' ? 'projects' : 'works'}</a>}
+      {periods.map(period => <div class="index-group">
+        <p>{period}</p>
+        <ul>
+          {interest.data.works.filter(work => work.period === period).map(work => <li>
+            <a href={current ? workHref(interest.id, work.id) : '#' + work.id}
+              aria-current={current?.id === work.id ? 'page' : undefined}>{work.title}</a>
+          </li>)}
+        </ul>
+      </div>)}
+    </nav>
+  </details>
+</aside>}
+<script is:inline src="/scripts/work-index.js" defer></script>
+<style>
+  .work-index { min-width:0; align-self:start; position:sticky; top:24px; border-right:1px solid var(--line); padding:0 20px 2px 0; }
+  details { min-width:0; max-height:calc(100dvh - 56px); overflow:auto; scrollbar-width:thin; }
+  summary { display:flex; align-items:center; justify-content:space-between; gap:10px; cursor:pointer; list-style:none; font-weight:650; font-size:14px; color:var(--ink); padding:8px 0 12px; }
+  summary::-webkit-details-marker { display:none; }
+  summary span { width:8px; height:8px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); margin-right:4px; }
+  details[open] summary span { transform:rotate(225deg); }
+  nav { display:block; font-size:13.5px; line-height:1.4; }
+  nav a { display:block; min-height:0; padding:6px 0; overflow-wrap:anywhere; }
+  .all-works { color:var(--accent); font-weight:600; margin-bottom:7px; }
+  .index-group { margin:10px 0 17px; }
+  .index-group p { color:var(--muted); font-weight:650; font-size:12px; margin-bottom:4px; }
+  ul { list-style:none; margin:0; padding:0 0 0 10px; border-left:1px solid var(--line); }
+  nav a[aria-current] { color:var(--accent); font-weight:650; }
+  @media (max-width:900px) {
+    .work-index { position:static; border:1px solid var(--line); padding:0 14px; border-radius:4px; }
+    details { max-height:none; overflow:visible; }
+    summary { padding:13px 0; min-height:44px; }
+    nav { padding-bottom:8px; }
+    nav a { padding:8px 0; }
+  }
+</style>
