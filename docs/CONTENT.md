@@ -18,6 +18,7 @@ Elodie 负责最终表达和事实确认。Codex 可以整理结构、校对英�
 
 - 个人简介在 `src/lib/site.ts` 的 `profile`。可选属性 `portrait` 接收以 / 开头的公开照片路径。
 - 每个栏目的 `src/content/<栏目>/index.md` 设置标题、摘要和正文。`cv/index.md` 可以直接写网页履历，或设置 `pdf` 提供公开版 PDF。
+- Interests 的长期兴趣分类使用 `src/content/interests/<英文短名>.md`，字段及作品图集见下方。不为分类或尚无准确日期的作品编造日期。
 - 新增作品用 `src/content/projects/<英文短名>.md`。新增日志用 `src/content/journal/<英文短名>.md`。其余栏目沿用相同格式。保持文件名稳定，使用小写字母、数字和短横线。
 - 以下是空白模板。先把日期替换为真实日期，再保存文件。只有设置 `draft: false` 的条目才会生成页面。未确认的个人资料、证书原件、学校地址、精确行程及联系方式请保留在仓库之外。草稿不会生成页面，但推到公开仓库的源文件和 public 下的所有文件均可被访问。
 
@@ -46,6 +47,31 @@ draft: true
 | video、captions | 本地 MP4 或 WebM 与可选英文 WebVTT 字幕路径 |
 
 本地媒体放在 `public/`，字段从根路径填写，例如 `/models/<文件名>.glb`。请用英文、数字、连字符和下划线命名，扩展名用小写。构建会检查已发布记录的媒体是否存在。Markdown 正文也可以插入图片和链接。
+
+## 兴趣分类与作品集
+
+Interests 的五个分类拥有独立的固定路径，按 `order` 排序。分类记录不需要 `date`；普通带日期的兴趣条目仍可使用 `kind: entry`。分类文件的正文可作为介绍、阅读记录或运动经历；没有真实资料时保留空正文。示例：
+
+```yaml
+---
+kind: interest
+order: 1
+title: Ceramics
+summary: A short description of the collection.
+works:
+  - id: work-slug
+    title: Work title
+    period: Grade 10 · 2025–26
+    status: completed
+    description: A factual description of the piece.
+    photos:
+      - src: /images/interests/ceramics/work-slug.jpg
+        alt: Describe the photograph.
+        caption: Finished piece.
+---
+```
+
+`cover` 可选，使用与 `photos` 相同的 `src`、`alt` 和可选 `caption` 字段，显示在分类目录。`works` 可省略；有作品时，每个 `id` 在分类内唯一，`period` 按填写顺序分组，`status` 为 `completed` 或 `in-progress`。第一张图作为主图，其余照片通过 More photos 展开。点击照片可在原页弹出大图，通过 Close、Esc 或点击遮罩关闭；无 JavaScript 时仍可打开原图。只录入本人作品及允许公开的过程图，去除定位和原始拍摄元数据；不搬运 Pinterest 等参考图，不使用包含未经许可同学肖像或私人信息的照片。分类页和 `public/` 素材均会进入静态构建，本地预览通过后须由 Elodie 确认公开范围再提交。
 
 ## 模型与视频
 

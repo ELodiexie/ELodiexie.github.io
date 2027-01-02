@@ -5,13 +5,22 @@ import { profile, sections, type Section } from './site';
 
 export type RecordPage = CollectionEntry<'portfolio'>;
 export type Entry = RecordPage & {data: Extract<RecordPage['data'], {kind:'entry'}>};
+export type Interest = RecordPage & {data: Extract<RecordPage['data'], {kind:'interest'}>};
 
 export async function archive() {
   const pages = await getCollection('portfolio');
   const entries = pages.filter((page): page is Entry => page.data.kind === 'entry' && !page.data.draft)
     .sort((a,b) => b.data.date.getTime() - a.data.date.getTime());
+  const interests = pages.filter((page): page is Interest => page.data.kind === 'interest')
+    .sort((a,b) => a.data.order - b.data.order);
+  for (const interest of interests) {
+    if (!interest.id.startsWith('interests/')) throw new Error('Interest outside interests: ' + interest.id);
+    const ids = interest.data.works.map(work => work.id);
+    if (new Set(ids).size !== ids.length) throw new Error('Duplicate artwork ID in ' + interest.id);
+  }
   const assets = [profile.portrait, ...pages.flatMap(({ data }) => {
     if (data.kind === 'section') return [data.pdf];
+    if (data.kind === 'interest') return [data.cover?.src, ...data.works.flatMap(work => work.photos.map(photo => photo.src))];
     if (data.draft) return [];
     return [data.pdf, data.cover?.src, data.model, data.video, data.captions];
   })];
@@ -29,5 +38,5 @@ export async function archive() {
       if (!entries.some(p => p.id === link.id)) throw new Error('Unpublished reference in ' + page.id + ' to ' + link.id);
     }
   }
-  return { groups, entries };
+  return { groups, entries, interests };
 }

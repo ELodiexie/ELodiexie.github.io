@@ -1,0 +1,35 @@
+---
+import type { Interest } from '../lib/archive';
+import Arrow from './Arrow.astro';
+
+interface Props { interests: Interest[] }
+const { interests } = Astro.props;
+---
+<div class="interest-directory">
+  {interests.map(({ id, data }) => (
+    <a class="interest-link" href={'/' + id + '/'}>
+      {data.cover && <img src={data.cover.src} alt={data.cover.alt} width="240" height="180" loading="lazy"/>}
+      <div>
+        <h2>{data.title}</h2>
+        <p>{data.summary}</p>
+        {!!data.works.length && <span class="count">{data.works.length} works and studies</span>}
+      </div>
+      <Arrow/>
+    </a>
+  ))}
+</div>
+<style>
+  .interest-directory { margin: 42px 0 0; }
+  .interest-link { display: flex; gap: 24px; align-items: center; padding: 24px 0; border-top: 1px solid var(--line); }
+  .interest-link:last-child { border-bottom: 1px solid var(--line); }
+  .interest-link img { width: 30%; height: auto; aspect-ratio: 4/3; object-fit: contain; background: #f1eee8; }
+  .interest-link h2 { font-size: clamp(25px, 3.6vw, 36px); margin-bottom: 5px; }
+  .interest-link p { color: var(--muted); font-size: 15px; }
+  .interest-link :global(.arrow) { margin-left: auto; color: var(--accent); }
+  .count { display: block; color: var(--accent); font-size: 12px; margin-top: 12px; }
+  @media (max-width:660px) {
+    .interest-link { gap: 14px; padding: 20px 0; }
+    .interest-link img { width: 30%; }
+    .interest-link p { font-size: 14px; }
+  }
+</style>

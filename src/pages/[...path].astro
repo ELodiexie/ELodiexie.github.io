@@ -3,12 +3,12 @@ import { render } from 'astro:content';
 import { archive, type RecordPage } from '../lib/archive';
 import Site from '../layouts/Site.astro';
 import SectionPage from '../components/SectionPage.astro';
+import InterestPage from '../components/InterestPage.astro';
 
 export async function getStaticPaths() {
-  const { groups } = await archive();
-  return groups.flatMap(({index, entries}) =>
-    [index, ...entries].map(page => ({ params: {path: page.id}, props: {page} }))
-  );
+  const { groups, interests } = await archive();
+  return [...groups.flatMap(({index, entries}) => [index, ...entries]), ...interests]
+    .map(page => ({ params: {path: page.id}, props: {page} }));
 }
 
 interface Props { page: RecordPage }
@@ -16,5 +16,5 @@ const { page } = Astro.props;
 const { Content } = await render(page);
 ---
 <Site title={page.data.title} description={page.data.summary}>
-  <SectionPage page={page}><Content/></SectionPage>
+  {page.data.kind === 'interest' ? <InterestPage item={page.data} hasBody={!!page.body?.trim()}><Content/></InterestPage> : <SectionPage page={page}><Content/></SectionPage>}
 </Site>

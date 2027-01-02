@@ -26,6 +26,7 @@
 | 姓名、简介、栏目 | `src/lib/site.ts` | 新增栏目时同步名称、顺序及该目录的 `index.md` |
 | 首页与公共导航 | `src/pages/index.astro`、`src/layouts/Site.astro` | 保留跳转到正文、键盘操作和手机菜单 |
 | 栏目与详情路由 | `src/pages/[...path].astro`、`src/components/SectionPage.astro` | 由内容 ID 生成静态路径，页面链接末尾保留斜杠 |
+| 兴趣分类和作品图集 | `src/components/InterestDirectory.astro`、`src/components/InterestPage.astro` | 使用 `kind: interest` 的 Markdown；作品状态、学年和照片来自内容字段，不改首页布局 |
 | 内容字段 | `src/content.config.ts` | 修改字段时同步内容规范、渲染与校验 |
 | 归档和引用 | `src/lib/archive.ts`、`src/components/List.astro` | 按日期倒序，过滤草稿，检查已发布的关联和结构化媒体路径 |
 | 交互与媒体 | `src/components/Media.astro`、`src/lib/viewer.ts` | 读者点击才加载 3D 查看器和 YouTube 嵌入 |

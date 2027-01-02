@@ -15,7 +15,7 @@
 | `/achievements/` | 荣誉名称、授予机构、时间和个人或团队归属 | `src/content/achievements/` |
 | `/activities/` | 社团、服务、职责与持续投入 | `src/content/activities/` |
 | `/journal/` | 带日期的观察与复盘，可关联项目 | `src/content/journal/` |
-| `/interests/` | 课堂以外持续探索的兴趣 | `src/content/interests/` |
+| `/interests/` | 陶艺、编织、绘画、阅读、排球的分类目录，及独立分类页 | `src/content/interests/` |
 | `/cv/` | 公开版网页简历及可选 PDF | `src/content/cv/index.md` |
 
 个人简介放首页。课程和教育经历先写入 CV。正文按栏目归档，同一作品的过程记录写在 Journal，用 `related` 关联。栏目顺序由 `sections` 统一控制。
@@ -26,6 +26,7 @@
 - 保留米白背景 `#fcfbf8`、主文字 `#222321`、酒红强调色 `#85243c`。标题使用 Newsreader，正文使用 DM Sans，字体本地打包。
 - 精选项目最多三项，按 `featured` 数值从小到大排列。最近手记最多三篇，按日期倒序。无内容时隐藏对应首页区块，保留栏目页。
 - 图片必须有明确来源和说明。视频与模型由读者主动打开。即使交互载入失败，正文也应能独立说明项目成果。
+- 兴趣分类页沿用现有字体及色彩。作品集按真实学年分组，桌面两栏、窄屏一栏；每件作品显示主图、真实状态与简述，其他过程照片按需展开。尚无资料的分类先留空，不放生成配图。
 
 ## 开发阶段与验收
 

@@ -4,6 +4,7 @@ import { labels, dateLabel, sections, type Section } from '../lib/site';
 import Arrow from './Arrow.astro';
 import List from './List.astro';
 import Media from './Media.astro';
+import InterestDirectory from './InterestDirectory.astro';
 
 interface Props { page: RecordPage }
 const { page } = Astro.props;
@@ -38,10 +39,11 @@ const related = item.kind === 'entry' ? data.entries.filter(entry =>
   </>}
   {item.kind==='section' && <>
     {item.pdf && <a class="button" href={item.pdf}>Open PDF <Arrow/></a>}
+    {section==='interests' && data.interests.length>0 && <InterestDirectory interests={data.interests}/>}
     {years.map(year=><section class="block">
       <h2>{year}</h2><List entries={entries.filter(e=>e.data.date.getUTCFullYear()===year)}/>
     </section>)}
-    {!years.length && !item.pdf && !page.body?.trim() && <p class="empty">{section==='cv'?'The CV has not been published yet.':'No entries published yet.'}</p>}
+    {!years.length && !item.pdf && !page.body?.trim() && !(section==='interests' && data.interests.length) && <p class="empty">{section==='cv'?'The CV has not been published yet.':'No entries published yet.'}</p>}
     <a class="next" href={'/' + next + '/'}>Next · {labels[next]} <Arrow direction="right"/></a>
   </>}
 </article>

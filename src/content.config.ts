@@ -7,6 +7,11 @@ const common = z.object({
   title: z.string().trim().min(1),
   summary: z.string().trim().min(1),
 });
+const photo = z.object({
+  src: media('webp|jpg|jpeg|png|avif'),
+  alt: z.string().trim().min(1),
+  caption: z.string().trim().min(1).optional(),
+});
 
 const portfolio = defineCollection({
   loader: glob({ pattern: '*/*.md', base: './src/content' }),
@@ -14,6 +19,19 @@ const portfolio = defineCollection({
     common.extend({
       kind: z.literal('section'),
       pdf: media('pdf').optional(),
+    }),
+    common.extend({
+      kind: z.literal('interest'),
+      order: z.number().int().positive(),
+      cover: photo.optional(),
+      works: z.array(z.object({
+        id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+        title: z.string().trim().min(1),
+        period: z.string().trim().min(1),
+        status: z.enum(['completed', 'in-progress']),
+        description: z.string().trim().min(1),
+        photos: z.array(photo).min(1),
+      })).default([]),
     }),
     common.extend({
       kind: z.literal('entry'),
