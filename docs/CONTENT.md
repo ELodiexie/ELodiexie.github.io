@@ -71,7 +71,7 @@ works:
 ---
 ```
 
-`cover` 可选，使用与 `photos` 相同的 `src`、`alt` 和可选 `caption` 字段，显示在分类目录。`works` 可省略；有作品时，每个 `id` 在分类内唯一，`period` 按填写顺序分组，`status` 为 `completed` 或 `in-progress`。第一张图作为主图，其余照片通过 More photos 展开。点击照片可在原页弹出大图，通过 Close、Esc 或点击遮罩关闭；无 JavaScript 时仍可打开原图。只录入本人作品及允许公开的过程图，去除定位和原始拍摄元数据；不搬运 Pinterest 等参考图，不使用包含未经许可同学肖像或私人信息的照片。分类页和 `public/` 素材均会进入静态构建，本地预览通过后须由 Elodie 确认公开范围再提交。
+`cover` 可选，使用与 `photos` 相同的 `src`、`alt` 和可选 `caption` 字段，显示在分类目录。`works` 可省略；有作品时，每个 `id` 在分类内唯一，`period` 按填写顺序分组（例如真实学年、月份），`status` 为 `completed` 或 `in-progress`。预计完成月份须明确标注为预计，不当作已完成日期。`description` 和 `photos` 均可省略；暂无照片的真实作品仅显示标题、状态与已确认的简述，不使用占位图。第一张图作为主图，其余照片通过 More photos 展开。点击照片可在原页弹出大图，通过 Close、Esc 或点击遮罩关闭；无 JavaScript 时仍可打开原图。只录入本人作品及允许公开的过程图，去除定位和原始拍摄元数据；不搬运 Pinterest 等参考图，不使用包含未经许可同学肖像或私人信息的照片。分类页和 `public/` 素材均会进入静态构建，本地预览通过后须由 Elodie 确认公开范围再提交。
 
 ## 模型与视频
 

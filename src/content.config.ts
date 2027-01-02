@@ -29,8 +29,8 @@ const portfolio = defineCollection({
         title: z.string().trim().min(1),
         period: z.string().trim().min(1),
         status: z.enum(['completed', 'in-progress']),
-        description: z.string().trim().min(1),
-        photos: z.array(photo).min(1),
+        description: z.string().trim().min(1).optional(),
+        photos: z.array(photo).default([]),
       })).default([]),
     }),
     common.extend({

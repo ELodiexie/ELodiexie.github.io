@@ -16,16 +16,16 @@ const periods = [...new Set(item.works.map(work => work.period))];
       <h2>{period}</h2>
       <div class="work-grid">
         {item.works.filter(w => w.period === period).map(work => (
-          <article class="work" id={work.id}>
-            <figure class="main-photo">
+          <article class:list={['work', {'work-text-only': !work.photos.length}]} id={work.id}>
+            {work.photos.length > 0 && <figure class="main-photo">
               <a data-photo href={work.photos[0].src} aria-label={'View larger photo: ' + work.photos[0].alt}>
                 <img loading="lazy" src={work.photos[0].src} alt={work.photos[0].alt}/>
               </a>
               {work.photos[0].caption && <figcaption>{work.photos[0].caption}</figcaption>}
-            </figure>
+            </figure>}
             <h3>{work.title}</h3>
             <p class:list={['work-status', {'in-progress':work.status === 'in-progress'}]}>{work.status === 'completed' ? 'Completed' : 'In progress'}</p>
-            <p class="work-description">{work.description}</p>
+            {work.description && <p class="work-description">{work.description}</p>}
             {work.photos.length>1 && <details class="work-process">
               <summary>More photos ({work.photos.length-1})</summary>
               <div class="process-grid">
@@ -42,7 +42,7 @@ const periods = [...new Set(item.works.map(work => work.period))];
   ))}
   {!periods.length && !hasBody && <p class="empty">No works or entries published yet.</p>}
 </article>
-{periods.length > 0 && (
+{item.works.some(work => work.photos.length > 0) && (
   <dialog class="photo-viewer" aria-label="Enlarged artwork photo">
     <button class="photo-viewer-close" type="button" autofocus><span aria-hidden="true">×</span> Close</button>
     <figure>
@@ -64,6 +64,8 @@ const periods = [...new Set(item.works.map(work => work.period))];
   figure img { display: block; width: 100%; aspect-ratio: 5/4; object-fit: contain; }
   figcaption { color: var(--muted); font: 400 12px/1.5 var(--sans); margin-top: 7px; }
   .work h3 { font-size: clamp(25px, 2.7vw, 34px); margin-top: 15px; text-wrap: pretty; }
+  .work-text-only { border-top: 1px solid var(--line); padding-top: 15px; }
+  .work-text-only h3 { margin-top: 0; }
   .work-status { font: 500 12px/1.5 var(--sans); color: var(--muted); margin: 6px 0 10px; }
   .work-status.in-progress { color: var(--accent); }
   .work-description { color: var(--ink); font-size: 15px; line-height: 1.62; }
