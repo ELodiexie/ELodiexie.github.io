@@ -4,6 +4,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { profile, sections, type Section } from './site';
 
 export type RecordPage = CollectionEntry<'portfolio'>;
+type SectionIndex = RecordPage & {data: Extract<RecordPage['data'], {kind:'section'}>};
 export type Entry = RecordPage & {data: Extract<RecordPage['data'], {kind:'entry'}>};
 export type Interest = RecordPage & {data: Extract<RecordPage['data'], {kind:'interest'}>};
 
@@ -28,7 +29,7 @@ export async function archive() {
     if (asset && !existsSync(join('public', asset))) throw new Error('Missing public asset ' + asset);
   }
   const groups = sections.map(section => {
-    const index = pages.find(p => p.id === section && p.data.kind === 'section');
+    const index = pages.find((p): p is SectionIndex => p.id === section && p.data.kind === 'section');
     if (!index) throw new Error('Missing section index for ' + section);
     return { section, index, entries: entries.filter(p => p.id.startsWith(section + '/')) };
   });
